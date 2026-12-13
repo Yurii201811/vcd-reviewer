@@ -38,7 +38,7 @@ Summary: 3 signals, 13 value changes, 0 warning(s)
 - Count how many times each signal toggles.
 - Count rising edges on clock-like signals and estimate their frequency.
 - Detect the clock automatically (a signal named `clk` or `clock`), or choose it with `-c`.
-- Warn about signals that only ever hold unknown (`X`) or high-impedance (`Z`) values.
+- Warn about signals that only ever hold unknown (`x` or `X`) or high-impedance (`z` or `Z`) values.
 - Optionally detect short-duration pulses using a configurable time threshold (`-g`).
 - Show the tool version with `-v`.
 - Print a summary line with the number of signals, total value changes, and warnings.

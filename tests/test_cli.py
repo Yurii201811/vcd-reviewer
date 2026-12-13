@@ -33,6 +33,49 @@ def test_sample_file_produces_a_report():
     assert "Summary:" in result.stdout
     assert "tb.clk" in result.stdout
 
+
+def test_uppercase_x_and_z_raise_stuck_unknown(tmp_path):
+    """Signals stuck at X, Z, or bXXXX must warn, same as lowercase x."""
+    vcd = tmp_path / "stuck.vcd"
+    vcd.write_text(
+        "$timescale 1ns $end\n"
+        "$scope module tb $end\n"
+        "$var wire 1 ! stuck_x $end\n"
+        "$var wire 1 \" stuck_z $end\n"
+        "$var wire 4 # stuck_bus $end\n"
+        "$var wire 1 $ known $end\n"
+        "$var wire 1 % lower_x $end\n"
+        "$upscope $end\n"
+        "$enddefinitions $end\n"
+        "#0\n"
+        "X!\n"
+        "Z\"\n"
+        "bXXXX #\n"
+        "0$\n"
+        "x%\n"
+        "#10\n"
+        "X!\n"
+        "Z\"\n"
+        "bXXXX #\n"
+        "0$\n"
+        "x%\n"
+    )
+    result = run("-l", str(vcd))
+    assert result.returncode == 0, result.stderr
+    notes = {}
+    for line in result.stdout.splitlines():
+        for name in ("tb.stuck_x", "tb.stuck_z", "tb.stuck_bus",
+                     "tb.known", "tb.lower_x"):
+            if line.startswith(name):
+                notes[name] = line
+    assert "WARNING: stuck at X/Z" in notes["tb.stuck_x"]
+    assert "WARNING: stuck at X/Z" in notes["tb.stuck_z"]
+    assert "WARNING: stuck at X/Z" in notes["tb.stuck_bus"]
+    assert "WARNING: stuck at X/Z" in notes["tb.lower_x"]
+    assert "WARNING: stuck at X/Z" not in notes["tb.known"]
+    assert "4 warning(s)" in result.stdout
+
+
 def test_long_signal_name_keeps_columns_aligned(tmp_path):
     long_name = "internal_clock_signal_with_a_very_long_name"
 

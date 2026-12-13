@@ -40,7 +40,7 @@ def is_stuck_unknown(changes):
         return False
     for time, value in changes:
         for ch in value:
-            if ch not in "xz":
+            if ch not in "xXzZ":
                 return False
     return True
 
